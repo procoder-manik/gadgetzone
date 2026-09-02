@@ -1,0 +1,74 @@
+# ── Netlify Configuration ─────────────────────────────────
+# Deploys the same PHP codebase used on Vercel.  PHP is
+# executed via php-cgi inside a Node.js Lambda function.
+
+[build]
+  command = "bash ./scripts/netlify-build.sh"
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+  PHP_VERSION  = "8.3"
+
+# ── Environment variables ────────────────────────────────
+[template.environment]
+  DB_HOST = "your MySQL host"
+  DB_USER = "your MySQL username"
+  DB_PASS = "your MySQL password"
+  DB_NAME = "database name"
+  STRIPE_SECRET_KEY    = "sk_test_xxx"
+  STRIPE_PUBLISHABLE_KEY = "pk_test_xxx"
+  STRIPE_WEBHOOK_SECRET  = "whsec_xxx"
+
+# ── Redirects ────────────────────────────────────────────
+# Order matters: Netlify processes redirects top-to-bottom.
+# Most specific rules (including 404 blocks) must come first.
+
+# Block direct access to include files (must come before catch-alls)
+[[redirects]]
+  from = "/gadget/includes/*"
+  status = 404
+
+[[redirects]]
+  from = "/includes/*"
+  status = 404
+
+# Strip /gadget/ prefix and route to PHP-CGI gateway
+[[redirects]]
+  from = "/gadget/index.php"
+  to = "/"
+  status = 200
+
+[[redirects]]
+  from = "/gadget/pages/*"
+  to = "/.netlify/functions/php?file=pages/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/gadget/admin/*"
+  to = "/.netlify/functions/php?file=admin/:splat"
+  status = 200
+
+# Direct access (without /gadget/ prefix)
+[[redirects]]
+  from = "/pages/*"
+  to = "/.netlify/functions/php?file=pages/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/.netlify/functions/php?file=admin/:splat"
+  status = 200
+
+# Catch-all: strip /gadget/ prefix for static assets
+[[redirects]]
+  from = "/gadget/*"
+  to = "/:splat"
+  status = 200
+
+# Cache static assets
+[[headers]]
+  for = "/*.{js,css,png,jpg,jpeg,gif,webp,svg,woff,woff2,ttf,eot,ico}"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

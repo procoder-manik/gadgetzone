@@ -67,6 +67,15 @@ CREATE TABLE IF NOT EXISTS settings (
     updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
+-- Sessions (Vercel serverless-friendly)
+CREATE TABLE IF NOT EXISTS sessions (
+    id        VARCHAR(128)  PRIMARY KEY,
+    data      TEXT          NOT NULL,
+    expires   INT           NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Default currency
 INSERT IGNORE INTO settings (setting_key, setting_value) VALUES ('active_currency', 'BDT');
 

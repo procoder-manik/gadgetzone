@@ -1,4 +1,8 @@
-<!-- ── FOOTER ──────────────────────────────────────────── -->
+<?php
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
+    http_response_code(404); exit;
+}
+?><!-- ── FOOTER ──────────────────────────────────────────── -->
 <footer class="footer">
     <div class="footer-top">
         <div class="container footer-grid">
@@ -75,7 +79,8 @@
     </div>
 </footer>
 
-<script src="/gadget/assets/js/main.js?v=<?= filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
+<?php $jsFile = __DIR__ . '/../assets/js/main.js'; ?>
+<script src="/gadget/assets/js/main.js?v=<?= @file_exists($jsFile) ? @filemtime($jsFile) : time() ?>"></script>
 <?= $extraScripts ?? '' ?>
 </body>
 </html>

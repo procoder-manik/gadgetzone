@@ -1,0 +1,9 @@
+# Do not upload these to Vercel
+node_modules/
+.git/
+.github/
+.gitignore
+.env
+.env.local
+database_setup.sql
+*.log

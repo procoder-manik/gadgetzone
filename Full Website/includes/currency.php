@@ -1,4 +1,8 @@
 <?php
+// Prevent direct access
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
+    http_response_code(404); exit;
+}
 // ── Currency Configuration ───────────────────────────────────
 // All amounts in the DB are stored in BDT (Bangladeshi Taka).
 // The active currency is saved in the `settings` table and

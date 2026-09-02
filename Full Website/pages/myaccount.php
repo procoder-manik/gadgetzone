@@ -20,13 +20,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['avatar']) && $_FILES
     } else {
         $ext     = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $fname   = 'avatar_' . $uid . '.' . $ext;
-        $dest    = __DIR__ . '/../assets/uploads/avatars/' . $fname;
-        if (move_uploaded_file($file['tmp_name'], $dest)) {
-            $conn->query("UPDATE users SET avatar='$fname' WHERE id=$uid");
-            $user = getCurrentUser();
-            $successMsg = 'Profile picture updated!';
+
+        // Vercel: upload to Blob storage (filesystem is read-only)
+        $blobToken = getenv('VERCEL_BLOB_READ_WRITE_TOKEN');
+        if ($blobToken && !empty($blobToken)) {
+            $uploadUrl  = 'https://blob.vercel-storage.com/' . $fname . '?token=' . $blobToken;
+            $ch = curl_init($uploadUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER    => true,
+                CURLOPT_UPLOAD            => true,
+                CURLOPT_INFILE            => $file['tmp_name'],
+                CURLOPT_INFILESIZE        => filesize($file['tmp_name']),
+                CURLOPT_HTTPHEADER        => ['Content-Type: ' . $file['type']],
+                CURLOPT_TIMEOUT           => 30,
+            ]);
+            $resp = curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($code === 200 && $resp) {
+                $json = json_decode($resp, true);
+                $avatarUrl = $json['url'] ?? '';
+                if ($avatarUrl) {
+                    $conn->query("UPDATE users SET avatar='$avatarUrl' WHERE id=$uid");
+                    $user = getCurrentUser();
+                    $successMsg = 'Profile picture updated!';
+                } else {
+                    $errors[] = 'Blob upload returned no URL.';
+                }
+            } else {
+                $errors[] = 'Blob upload failed (HTTP ' . $code . ').';
+            }
         } else {
-            $errors[] = 'Upload failed. Check folder permissions.';
+            // Local development: save to filesystem
+            $dest = __DIR__ . '/../assets/uploads/avatars/' . $fname;
+            $avDir = __DIR__ . '/../assets/uploads/avatars';
+            if (!is_dir($avDir)) @mkdir($avDir, 0755, true);
+            if (move_uploaded_file($file['tmp_name'], $dest)) {
+                $conn->query("UPDATE users SET avatar='$fname' WHERE id=$uid");
+                $user = getCurrentUser();
+                $successMsg = 'Profile picture updated!';
+            } else {
+                $errors[] = 'Upload failed. Check folder permissions.';
+            }
         }
     }
     $tab = 'profile';
@@ -97,8 +133,11 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="account-user-info">
             <?php
             $avatarFile = $user['avatar'] ?? '';
-            $avatarPath = '/gadget/assets/uploads/avatars/' . $avatarFile;
-            $hasAvatar  = $avatarFile && file_exists(__DIR__ . '/../assets/uploads/avatars/' . $avatarFile);
+            $isBlobUrl  = $avatarFile && str_starts_with($avatarFile, 'https://');
+            $avatarPath = $isBlobUrl
+                ? $avatarFile
+                : '/gadget/assets/uploads/avatars/' . $avatarFile;
+            $hasAvatar  = $avatarFile && ($isBlobUrl || file_exists(__DIR__ . '/../assets/uploads/avatars/' . $avatarFile));
             ?>
             <div class="account-avatar" style="<?= $hasAvatar ? 'padding:0;overflow:hidden' : '' ?>">
                 <?php if ($hasAvatar): ?>

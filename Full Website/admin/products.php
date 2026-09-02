@@ -32,9 +32,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_product'])) {
         $allowed = ['jpg','jpeg','png','webp','gif'];
         if (in_array($ext, $allowed)) {
             $fname = 'prod_' . uniqid() . '.' . $ext;
-            $dest  = __DIR__ . '/uploads/' . $fname;
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $dest)) {
-                $imageUrl = '/gadget/admin/uploads/' . $fname;
+
+            // Vercel: upload to Blob storage (filesystem is read-only)
+            $blobToken = getenv('VERCEL_BLOB_READ_WRITE_TOKEN');
+            if ($blobToken && !empty($blobToken)) {
+                $uploadUrl = 'https://blob.vercel-storage.com/' . $fname . '?token=' . $blobToken;
+                $ch = curl_init($uploadUrl);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER    => true,
+                    CURLOPT_UPLOAD            => true,
+                    CURLOPT_INFILE            => $_FILES['image']['tmp_name'],
+                    CURLOPT_INFILESIZE        => filesize($_FILES['image']['tmp_name']),
+                    CURLOPT_HTTPHEADER        => ['Content-Type: ' . $_FILES['image']['type']],
+                    CURLOPT_TIMEOUT           => 30,
+                ]);
+                $resp = curl_exec($ch);
+                $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+
+                if ($code === 200 && $resp) {
+                    $json = json_decode($resp, true);
+                    $imageUrl = $conn->real_escape_string($json['url'] ?? $imageUrl);
+                }
+            } else {
+                // Local development: save to filesystem
+                $avDir = __DIR__ . '/uploads';
+                if (!is_dir($avDir)) @mkdir($avDir, 0755, true);
+                $dest = $avDir . '/' . $fname;
+                if (move_uploaded_file($_FILES['image']['tmp_name'], $dest)) {
+                    $imageUrl = '/gadget/admin/uploads/' . $fname;
+                }
             }
         }
     }

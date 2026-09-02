@@ -1,4 +1,8 @@
 <?php
+// Prevent direct access
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
+    http_response_code(404); exit;
+}
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/functions.php';
 $cartCount   = getCartCount();

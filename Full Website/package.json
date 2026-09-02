@@ -1,0 +1,8 @@
+{
+  "name": "gadgetzone",
+  "version": "1.0.0",
+  "description": "GadgetZone – Next-Gen Tech Store (PHP e-commerce for Vercel & Netlify)",
+  "private": true,
+  "scripts": {},
+  "devDependencies": {}
+}

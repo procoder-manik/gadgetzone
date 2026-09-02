@@ -1,0 +1,15 @@
+{
+  "name": "gadgetzone/store",
+  "description": "GadgetZone – Next-Gen Tech Store",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-mysqli": "*",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-session": "*"
+  },
+  "config": {
+    "platform-check": false
+  }
+}
