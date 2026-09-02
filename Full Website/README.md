@@ -71,16 +71,28 @@ Full Website/
 ├── assets/
 │   ├── css/style.css             # Main stylesheet (CSS variables, responsive)
 │   ├── js/main.js                # Frontend JavaScript (cart AJAX, qty controls, etc.)
-│   └── uploads/avatars/          # User avatar uploads (local dev)
+│       └── uploads/avatars/          # User avatar uploads (local dev)
+├── vercel.json                   # Vercel deployment configuration
+├── netlify.toml                  # Netlify deployment configuration
+├── dist/                         # Static publish directory for Netlify
+│   ├── index.html                # Fallback redirect page
+│   ├── _redirects                # Netlify redirect rules
+│   └── assets/                   # Copied CSS/JS during build
+├── netlify/
+│   └── functions/
+│       └── php.js                # PHP-CGI gateway for Netlify
+├── scripts/
+│   └── netlify-build.sh          # Installs PHP & bundles binary for Netlify
 ```
 
 ## Prerequisites
 
 - PHP 8.1+
 - MySQL 8.0+ (or MariaDB 10.6+)
-- Composer (for PHP dependency resolution on Vercel)
-- [Vercel CLI](https://vercel.com/docs/cli) (for deployment)
-- A managed MySQL provider (PlanetScale, Supabase, AWS RDS, etc.) for Vercel deployment
+- Composer (for PHP dependency resolution)
+- [Vercel CLI](https://vercel.com/docs/cli) (for Vercel deployment)
+- [Netlify CLI](https://docs.netlify.com/cli/get-started/) (for Netlify deployment)
+- A managed MySQL provider (PlanetScale, Supabase, AWS RDS, etc.)
 
 ## Local Development
 

@@ -25,4 +25,6 @@ Thumbs.db
 /netlify/functions/includes/
 /netlify/functions/pages/
 /netlify/functions/admin/
-/netlify/functions/assets/
+
+# Netlify dist (generated assets, source files like index.html are tracked)
+/dist/assets/

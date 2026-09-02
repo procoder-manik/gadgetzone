@@ -4,7 +4,7 @@
 
 [build]
   command = "bash ./scripts/netlify-build.sh"
-  publish = "."
+  publish = "dist"
   functions = "netlify/functions"
 
 [build.environment]
@@ -25,14 +25,16 @@
 # Order matters: Netlify processes redirects top-to-bottom.
 # Most specific rules (including 404 blocks) must come first.
 
-# Block direct access to include files (must come before catch-alls)
+# Root and index.php → PHP gateway
 [[redirects]]
-  from = "/gadget/includes/*"
-  status = 404
+  from = "/"
+  to = "/.netlify/functions/php?file=index.php"
+  status = 200
 
 [[redirects]]
-  from = "/includes/*"
-  status = 404
+  from = "/index.php"
+  to = "/.netlify/functions/php?file=index.php"
+  status = 200
 
 # Strip /gadget/ prefix and route to PHP-CGI gateway
 [[redirects]]
@@ -60,6 +62,15 @@
   from = "/admin/*"
   to = "/.netlify/functions/php?file=admin/:splat"
   status = 200
+
+# Block direct access to include files (must come before catch-all)
+[[redirects]]
+  from = "/gadget/includes/*"
+  status = 404
+
+[[redirects]]
+  from = "/includes/*"
+  status = 404
 
 # Catch-all: strip /gadget/ prefix for static assets
 [[redirects]]

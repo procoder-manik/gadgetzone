@@ -49,7 +49,13 @@ if [ -d "$PHP_INI_DIR" ]; then
   cp "$PHP_INI_DIR"/*.ini "$FUNCTIONS_DIR/php-ini/" 2>/dev/null || true
 fi
 
-# ── Copy PHP application files into the functions directory ──
+# ── Copy static assets to dist/ for Netlify publish directory ──
+echo "▶ Copying static assets to dist/..."
+mkdir -p dist/assets/css dist/assets/js
+cp -r assets/css/* dist/assets/css/ 2>/dev/null || true
+cp -r assets/js/*  dist/assets/js/  2>/dev/null || true
+
+# Copy PHP application files into the functions directory ──
 # Netlify Lambda functions only have access to their own directory
 # at runtime, so the PHP files must be bundled with the function.
 echo "▶ Copying PHP application files into functions directory..."

@@ -1,0 +1,18 @@
+# ── Netlify _redirects ──────────────────────────────────────
+# Processed after netlify.toml redirects.  These are a
+# fallback / documentation of the routing rules.
+
+# Root → PHP gateway
+/                     /.netlify/functions/php?file=index.php    200!
+/index.php            /.netlify/functions/php?file=index.php    200!
+
+# Strip /gadget/ prefix
+/gadget/pages/*       /.netlify/functions/php?file=pages/:splat 200
+/pages/*              /.netlify/functions/php?file=pages/:splat 200
+/gadget/admin/*       /.netlify/functions/php?file=admin/:splat 200
+/admin/*              /.netlify/functions/php?file=admin/:splat 200
+/gadget/*             /:splat                                   200
+
+# Block direct access to includes
+/gadget/includes/*    404!
+/includes/*           404!

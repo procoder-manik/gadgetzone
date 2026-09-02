@@ -63,6 +63,8 @@ Deploy from: `Full Website/`
 - `assets/` — Static assets (CSS, JS, uploads)
 - `vercel.json` — Vercel configuration
 - `netlify.toml` — Netlify configuration
+- `dist/index.html` — Fallback SPA redirect page for Netlify
+- `dist/_redirects` — Netlify redirect rules
 - `netlify/functions/php.js` — PHP-CGI gateway for Netlify
 - `scripts/netlify-build.sh` — Installs PHP & bundles php-cgi binary for Netlify
 - `api/php.ini` — PHP runtime configuration overrides (Vercel)
